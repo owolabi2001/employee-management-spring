@@ -36,7 +36,7 @@ Multi-module microservices sample: **Eureka**, **Spring Cloud Gateway**, **JWT**
 | `hr@local.dev`  | `ChangeMe!123`| HR, EMPLOYEE |
 | `admin@local.dev` | `ChangeMe!123` | ADMIN    |
 
-Register new users via `POST /api/v1/auth/register` (default role: **EMPLOYEE**).
+Register new users via `POST /api/v1/auth/register` (default role: **EMPLOYEE**). Passwords must be **8–128 characters** and include **at least one letter and one digit** (see `RegisterRequest` validation).
 
 ## Internal API key
 
@@ -53,6 +53,17 @@ Each REST service exposes **Swagger UI** when running on its direct port (not th
 | currency-service (`8083`) | [http://localhost:8083/swagger-ui.html](http://localhost:8083/swagger-ui.html) — **Authorize** with header `X-Internal-Api-Key` (`changeme-internal` by default) |
 
 OpenAPI JSON: `/v3/api-docs` on each service.
+
+## Employee listing (pagination)
+
+Requires **HR** or **ADMIN** JWT.
+
+| Style | HTTP | Notes |
+|--------|------|--------|
+| **Offset / page** | `GET /api/v1/employees/offset?page=0&size=20` | Spring `Pageable`; sort fixed to `createdAt` desc, `id` desc. |
+| **Cursor / keyset** | `GET /api/v1/employees/cursor?limit=20` then `?limit=20&cursor=<nextCursor>` | Stable when rows are inserted; `nextCursor` from previous JSON. |
+
+Through the gateway: prefix with `http://localhost:8080` and the same paths.
 
 ## Exchange rates
 

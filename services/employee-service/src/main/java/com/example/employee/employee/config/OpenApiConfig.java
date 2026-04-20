@@ -18,7 +18,11 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("Employee service")
-                        .description("Employee CRUD. Use **Authorize** with a JWT from auth-service (`Bearer <token>`).")
+                        .description(
+                                "Employee CRUD; offset listing GET /api/v1/employees/offset; "
+                                        + "cursor listing GET /api/v1/employees/cursor. "
+                                        + "Authorize with a JWT from auth-service (Bearer token)."
+                        )
                         .version("v1"))
                 .addSecurityItem(new SecurityRequirement().addList(BEARER_JWT))
                 .components(new Components().addSecuritySchemes(BEARER_JWT,

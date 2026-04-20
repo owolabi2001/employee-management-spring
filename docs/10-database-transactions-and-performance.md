@@ -17,6 +17,7 @@ Examples:
 
 - `auth.users(email)` — unique lookup for login — [V1__auth_schema.sql](../services/auth-service/src/main/resources/db/migration/V1__auth_schema.sql).
 - `employee.employees(email)` + `department` — [V1__employee_schema.sql](../services/employee-service/src/main/resources/db/migration/V1__employee_schema.sql).
+- **Keyset pagination:** composite index on `(created_at DESC, id DESC)` — [V2__employee_keyset_index.sql](../services/employee-service/src/main/resources/db/migration/V2__employee_keyset_index.sql) — aligns with `ORDER BY created_at DESC, id DESC` used by [EmployeeRepository.findKeysetPage](../services/employee-service/src/main/java/com/example/employee/employee/domain/EmployeeRepository.java).
 
 ## N+1 selects
 
@@ -24,7 +25,7 @@ Examples:
 
 ## Pagination
 
-Not used in the minimal CRUD here; when listing many rows, use `Pageable` and **index** columns used in `WHERE`/`ORDER BY`.
+The employee API supports **offset** pages (`/api/v1/employees/offset`) and **keyset** cursors (`/api/v1/employees/cursor`). Index the columns in the `ORDER BY` / keyset predicate — see the composite index above.
 
 ## `EXPLAIN (ANALYZE, BUFFERS)`
 

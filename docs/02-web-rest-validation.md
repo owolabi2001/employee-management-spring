@@ -8,8 +8,28 @@
 
 Use **records** or POJOs for JSON mapping. Annotate with `jakarta.validation` constraints and enable validation with `@Valid` on the parameter:
 
-- [RegisterRequest.java](../services/auth-service/src/main/java/com/example/employee/auth/web/dto/RegisterRequest.java)
-- [CreateEmployeeRequest.java](../services/employee-service/src/main/java/com/example/employee/employee/web/dto/CreateEmployeeRequest.java)
+- [RegisterRequest.java](../services/auth-service/src/main/java/com/example/employee/auth/web/dto/RegisterRequest.java) — email, **password** (min 8, max 128, **at least one letter and one digit** via `@Pattern`), full name.
+- [LoginRequest.java](../services/auth-service/src/main/java/com/example/employee/auth/web/dto/LoginRequest.java) — bounded password length.
+- [CreateEmployeeRequest.java](../services/employee-service/src/main/java/com/example/employee/employee/web/dto/CreateEmployeeRequest.java) / [UpdateEmployeeRequest.java](../services/employee-service/src/main/java/com/example/employee/employee/web/dto/UpdateEmployeeRequest.java) — `@Digits` on salary to match `NUMERIC(19,4)`, **ISO 4217**-style `@Pattern` on `salaryCurrency`.
+
+## Request parameters (`@RequestParam`)
+
+[currency-service `RateController`](../services/currency-service/src/main/java/com/example/employee/currency/web/RateController.java) uses **`@Validated` on the class** and Bean Validation on `from` / `to` (`@NotBlank`, `@Pattern` for three letters).
+
+## Consistent 400 responses
+
+`@RestControllerAdvice` handlers map validation failures to JSON:
+
+- [auth-service `GlobalExceptionHandler`](../services/auth-service/src/main/java/com/example/employee/auth/web/error/GlobalExceptionHandler.java)
+- [employee-service `GlobalExceptionHandler`](../services/employee-service/src/main/java/com/example/employee/employee/web/error/GlobalExceptionHandler.java)
+- [currency-service `GlobalExceptionHandler`](../services/currency-service/src/main/java/com/example/employee/currency/web/error/GlobalExceptionHandler.java)
+
+They handle **`MethodArgumentNotValidException`** (`@RequestBody` + `@Valid`) and **`HandlerMethodValidationException`** (controller method parameter constraints such as query params).
+
+## Pagination (offset + cursor)
+
+- **Offset:** `GET /api/v1/employees/offset?page=&size=` — Spring Data `Pageable` in [EmployeeController.java](../services/employee-service/src/main/java/com/example/employee/employee/web/EmployeeController.java); implementation in [EmployeeApplicationService.listOffset](../services/employee-service/src/main/java/com/example/employee/employee/service/EmployeeApplicationService.java).
+- **Cursor (keyset):** `GET /api/v1/employees/cursor?limit=&cursor=` — opaque `nextCursor` from [EmployeeCursorCodec.java](../services/employee-service/src/main/java/com/example/employee/employee/pagination/EmployeeCursorCodec.java); stable sort `createdAt DESC, id DESC`.
 
 ## HTTP status codes
 
