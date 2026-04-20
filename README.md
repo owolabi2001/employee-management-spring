@@ -42,6 +42,18 @@ Register new users via `POST /api/v1/auth/register` (default role: **EMPLOYEE**)
 
 `currency-service` expects header `X-Internal-Api-Key`. Default value: `changeme-internal` (override with `INTERNAL_API_KEY`). The gateway adds this header on `/api/v1/rates/**`; **employee-service** sends the same header via Feign.
 
+## Swagger UI (springdoc-openapi)
+
+Each REST service exposes **Swagger UI** when running on its direct port (not through the gateway in this setup):
+
+| Service | Swagger UI |
+|---------|------------|
+| auth-service (`8081`) | [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html) |
+| employee-service (`8082`) | [http://localhost:8082/swagger-ui.html](http://localhost:8082/swagger-ui.html) — click **Authorize** and paste `Bearer <jwt>` from login |
+| currency-service (`8083`) | [http://localhost:8083/swagger-ui.html](http://localhost:8083/swagger-ui.html) — **Authorize** with header `X-Internal-Api-Key` (`changeme-internal` by default) |
+
+OpenAPI JSON: `/v3/api-docs` on each service.
+
 ## Exchange rates
 
 `currency-service` uses **`CurrencyRateProvider`** with default implementation **`OpenErCurrencyRateProvider`** (free [open.er-api.com](https://open.er-api.com) JSON). Set `app.currency.provider=stub` for offline demos.
