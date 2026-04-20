@@ -1,0 +1,35 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: currency-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/employeedb
+    username: employee
+    password: employee
+  flyway:
+    schemas: currency
+    default-schema: currency
+    baseline-on-migrate: true
+
+app:
+  currency:
+    provider: open-er
+    open-er:
+      base-url: https://open.er-api.com/v6/latest
+  security:
+    internal-api-key: ${INTERNAL_API_KEY:changeme-internal}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

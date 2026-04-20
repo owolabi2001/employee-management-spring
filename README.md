@@ -1,0 +1,51 @@
+# Employee platform (Spring Boot learning build)
+
+Multi-module microservices sample: **Eureka**, **Spring Cloud Gateway**, **JWT** (RS256), **Postgres** (per-service schema), **RabbitMQ**, **OpenFeign + LoadBalancer**, **Argon2id** passwords, and **SMTP** notifications.
+
+## Prerequisites
+
+- JDK **17**
+- Docker (for Postgres + RabbitMQ)
+- Optional: local SMTP (see [docs/07-email-spring-mail.md](docs/07-email-spring-mail.md))
+
+## Quick start
+
+1. Start infrastructure:
+
+   ```bash
+   docker compose up -d
+   ```
+
+2. Start **Eureka** first, then other services (each in its own terminal or your IDE):
+
+   ```bash
+   ./mvnw -pl services/eureka-server spring-boot:run
+   ./mvnw -pl services/api-gateway spring-boot:run
+   ./mvnw -pl services/auth-service spring-boot:run
+   ./mvnw -pl services/currency-service spring-boot:run
+   ./mvnw -pl services/employee-service spring-boot:run
+   ./mvnw -pl services/notification-service spring-boot:run
+   ```
+
+3. Use the **API Gateway** at `http://localhost:8080` (single entry). Eureka dashboard: `http://localhost:8761`.
+
+## Demo users (seeded by `auth-service`)
+
+| Email           | Password      | Roles        |
+|-----------------|---------------|--------------|
+| `hr@local.dev`  | `ChangeMe!123`| HR, EMPLOYEE |
+| `admin@local.dev` | `ChangeMe!123` | ADMIN    |
+
+Register new users via `POST /api/v1/auth/register` (default role: **EMPLOYEE**).
+
+## Internal API key
+
+`currency-service` expects header `X-Internal-Api-Key`. Default value: `changeme-internal` (override with `INTERNAL_API_KEY`). The gateway adds this header on `/api/v1/rates/**`; **employee-service** sends the same header via Feign.
+
+## Exchange rates
+
+`currency-service` uses **`CurrencyRateProvider`** with default implementation **`OpenErCurrencyRateProvider`** (free [open.er-api.com](https://open.er-api.com) JSON). Set `app.currency.provider=stub` for offline demos.
+
+## Learning path
+
+See **[docs/README.md](docs/README.md)** for the recommended documentation reading order and chapter index (00–10).
